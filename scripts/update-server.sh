@@ -10,10 +10,13 @@ git fetch origin main
 git merge-base --is-ancestor HEAD origin/main || { echo 'Historique divergent : intervention necessaire.'; exit 1; }
 runtime=(.env seen_ids.json seen_ids_by_channel.json vente_sessions.json raid_panel.json raid_registrations.json raid_alerts.json channel_locks.json ticket_system.json)
 protected=("${runtime[@]}" logs/bot.stdout.log logs/bot.stderr.log)
+# Keep the host's lockfile in the backup, but deploy the repository version.
+# Restoring it after npm ci would put the code and dependency versions out of sync.
+backup_paths=("${protected[@]}" package-lock.json)
 # Refuse to overwrite changes to application code on the host.
 while IFS= read -r path; do
   allowed=false
-  for item in "${protected[@]}"; do [[ "$path" != "$item" ]] || allowed=true; done
+  for item in "${backup_paths[@]}"; do [[ "$path" != "$item" ]] || allowed=true; done
   $allowed || { echo "Modification serveur a conserver manuellement: $path"; exit 1; }
 done < <(git diff --name-only HEAD)
 pm2 describe discord-bot >/dev/null || { echo 'Processus PM2 discord-bot introuvable.'; exit 1; }
@@ -34,10 +37,10 @@ failed() {
   exit 1
 }
 trap failed ERR
-for path in "${protected[@]}"; do
+for path in "${backup_paths[@]}"; do
   if [[ -f "$path" ]]; then mkdir -p "$backup/$(dirname "$path")"; cp -p "$path" "$backup/$path"; fi
 done
-for path in "${protected[@]}"; do
+for path in "${backup_paths[@]}"; do
   if git ls-files --error-unmatch -- "$path" >/dev/null 2>&1; then git restore --source=HEAD --staged --worktree -- "$path"; fi
 done
 git merge --ff-only origin/main
