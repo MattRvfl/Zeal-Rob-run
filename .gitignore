@@ -14,3 +14,7 @@ ticket_system.json
 .env.*
 !.env.example
 ticket_system.json.tmp
+
+# Etat local du bot et journaux : jamais deployes
+seen_ids.json
+logs/
