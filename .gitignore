@@ -3,5 +3,7 @@ seen_ids_by_channel.json
 raid_panel.json
 raid_registrations.json
 raid_alerts.json
-node_modules
+node_modules/
 .env
+.env*
+!.env.example
