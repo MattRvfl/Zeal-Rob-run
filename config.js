@@ -2,7 +2,6 @@
 // constantes non-sensibles, tout ce qui peut être modifié facilement
 
 export default {
-  priorityUserIds: ["378835905521385472"],
   raidPanelChannelId: "1572227951024406538",
   steamAppId: 4262460,
   checkInterval: "*/10 * * * *", // toutes les 10 minutes — syntaxe cron

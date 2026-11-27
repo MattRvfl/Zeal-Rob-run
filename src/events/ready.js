@@ -6,6 +6,7 @@ import { startScheduler } from "../services/scheduler.js";
 import { resumeVenteSessions } from "../services/vente.js";
 import { syncGuildCommands } from "../services/commandSync.js";
 import { ensureRaidPanel, resumeRaidAlertCleanup } from "../services/raidPanel.js";
+import { resumeTicketAutomation } from "../services/ticketSystem.js";
 
 export default {
   name: "clientReady",
@@ -20,6 +21,7 @@ export default {
       console.error("[raid] impossible de préparer le panneau:", error.message);
     }
     resumeRaidAlertCleanup(client);
+    resumeTicketAutomation(client);
 
     const commandGuilds = new Map(client.guilds.cache);
     for (const guildId of [

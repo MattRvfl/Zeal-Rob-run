@@ -7,3 +7,10 @@ node_modules/
 .env
 .env*
 !.env.example
+channel_locks.json
+ticket_system.json
+
+.env
+.env.*
+!.env.example
+ticket_system.json.tmp

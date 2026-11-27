@@ -4,12 +4,31 @@
 
 import { handleVenteComponent } from "../services/vente.js";
 import { handleRaidInteraction } from "../services/raidPanel.js";
+import { handleClearConfirmation } from "../services/channelModeration.js";
+import { handleTicketInteraction } from "../services/ticketSystem.js";
 
 export default {
   name: "interactionCreate",
   once: false,
 
   async execute(interaction) {
+    if (interaction.customId?.startsWith("ticket:")) {
+      await handleTicketInteraction(interaction);
+      return;
+    }
+
+    if (interaction.isButton() && interaction.customId?.startsWith("clear:")) {
+      try {
+        await handleClearConfirmation(interaction);
+      } catch (err) {
+        console.error("[clear] erreur lors de la confirmation:", err.message);
+        const reply = { content: "Une erreur est survenue pendant la confirmation de /clear.", ephemeral: true };
+        if (interaction.deferred || interaction.replied) await interaction.followUp(reply);
+        else await interaction.reply(reply);
+      }
+      return;
+    }
+
     if (interaction.customId?.startsWith("raid:")) {
       try {
         await handleRaidInteraction(interaction);

@@ -1,5 +1,5 @@
-import { ChannelType, PermissionFlagsBits, SlashCommandBuilder } from "discord.js";
-import config from "../../config.js";
+import { ChannelType, SlashCommandBuilder } from "discord.js";
+import { isOwnerOrAdministrator, MODERATION_ACCESS_DENIED } from "../services/commandAccess.js";
 import {
   closeVenteSession,
   createVenteSession,
@@ -54,10 +54,9 @@ export default {
     }
 
     const subcommand = interaction.options.getSubcommand();
-    const isPriorityUser = config.priorityUserIds?.includes(interaction.user.id) ?? false;
-    if (!isPriorityUser && !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
+    if (!isOwnerOrAdministrator(interaction)) {
       await interaction.reply({
-        content: "Seuls les membres ayant la permission « Gérer le serveur » peuvent gérer une session de vente.",
+        content: MODERATION_ACCESS_DENIED,
         ephemeral: true,
       });
       return;
