@@ -4,3 +4,4 @@ raid_panel.json
 raid_registrations.json
 raid_alerts.json
 node_modules
+.env
